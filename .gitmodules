@@ -1,0 +1,6 @@
+[submodule "2.Firmware/c3_app"]
+	path = 2.Firmware/c3_app
+	url = git@github.com:llm-afk/c3_app.git
+[submodule "2.Firmware/c3_boot"]
+	path = 2.Firmware/c3_boot
+	url = git@github.com:llm-afk/c3_boot.git
