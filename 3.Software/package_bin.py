@@ -18,7 +18,7 @@ def git_output(repo, *args):
     return subprocess.check_output(["git", "-C", str(repo), *args]).strip()
 
 
-def package(image, built_at, output, repo, max_size):
+def package(image, built_at, output, repo, max_size, app=False):
     if not image:
         raise ValueError("Firmware image is empty")
     if len(image) + TRAILER_FIELDS.size + CRC_FIELD.size > max_size:
@@ -30,7 +30,7 @@ def package(image, built_at, output, repo, max_size):
     trailer = TRAILER_FIELDS.pack(
         built_at.year, built_at.month, built_at.day,
         built_at.hour, built_at.minute, built_at.second,
-        commit, bytes(8),
+        commit, b"C3APP001" if app else bytes(8),
     )
     contents = image + trailer
     contents += CRC_FIELD.pack(zlib.crc32(contents))
@@ -48,6 +48,7 @@ def main():
     parser.add_argument("--objcopy", help="Convert the source ELF to raw firmware bytes before packaging")
     parser.add_argument("--max-size", type=lambda size: int(size, 0), default=STAGING_CAPACITY,
                         help="Maximum packaged size in bytes (default: 168 KiB)")
+    parser.add_argument("--app", action="store_true", help="Mark as C3 application for staged installation")
     args = parser.parse_args()
     try:
         built_at = datetime.fromtimestamp(args.source.stat().st_mtime, timezone.utc)
@@ -58,7 +59,7 @@ def main():
                 image = raw.read_bytes()
         else:
             image = args.source.read_bytes()
-        package(image, built_at, args.output, args.repo, args.max_size)
+        package(image, built_at, args.output, args.repo, args.max_size, args.app)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Firmware packaging failed: {error}\n")
 

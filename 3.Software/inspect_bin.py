@@ -29,7 +29,7 @@ def inspect(path):
         built_at = f"无效（{year}-{month}-{day} {hour}:{minute}:{second}）"
     print(f"构建时间         {built_at}")
     print(f"Git 提交         {commit.hex()}")
-    print(f"预留字节         {reserved.hex(' ').upper()}")
+    print(f"镜像标记         {reserved.decode() if reserved == b'C3APP001' else reserved.hex(' ').upper()}")
     crc_matches = expected_crc == actual_crc
     crc_status = "校验通过" if crc_matches else "校验失败"
     print(f"CRC32            0x{expected_crc:08X}（{crc_status}）")
