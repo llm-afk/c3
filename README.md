@@ -9,7 +9,6 @@ N32H473CEU8（Cortex-M4F @200 MHz）驱动器工程：双编码器（KTH7115）�
 | `1.Hardware` | Altium 工程、原理图、PCB 图 | 本仓库 |
 | `2.Firmware/c3_app` | 应用固件（FreeRTOS + 电机控制） | submodule → `llm-afk/c3_app` |
 | `2.Firmware/c3_boot` | Boot 启动固件（完整 App 校验与暂存搬运） | submodule → `llm-afk/c3_boot` |
-| 2.Firmware/common | Boot 与 App 共用的升级格式和校验 | 本仓库 |
 | 3.Software | 固件打包与回归脚本 | 本仓库 |
 | `4.Doc` | 芯片/编码器手册、电机参数 | 本仓库 |
 
@@ -67,11 +66,11 @@ python 3.Software/inspect_bin.py 2.Firmware/c3_app/build/c3_app.bin
 
 ### 交互和验收
 
-- [CAN 交互](2.Firmware/c3_app/README.md#can-交互) 说明 MC PDO5 帧、C3 SDO 操作和参数保存。以下原台架验收记录对应旧固件。
+- [CAN 交互](2.Firmware/c3_app/README.md#can-交互) 说明临时 MC PDO5 和 SDO 使能、失能控制字。以下原台架验收记录对应旧固件。
 - 在根目录运行 `python -B 3.Software/verify_c3.py --compact` 构建 Boot 和 App，校验镜像、模拟升级并执行主机回归。输出在各工程的 `build/compact`。
 
 - [系统验收记录](4.Doc/Axis/C3_系统验收_20261215.md) 分开记录板上测量、恢复参数和离线回归。[实机回放](4.Doc/Axis/C3_实机回放_20261215.html) 可在浏览器离线打开。
-- 本工程包含两个固件子仓库。发布需同时保存子仓库修改和外层公共代码。工作区未提交的版本以实际 BIN 的 CRC32 和 SHA-256 识别，包尾 Git 哈希只标识构建时的 HEAD。
+- 本工程包含两个固件子仓库。Boot 和 App 各自维护 `app/c3_image.c` 和 `app/c3_image.h`。修改升级格式后应运行跨工程搬运测试。工作区未提交的版本以实际 BIN 的 CRC32 和 SHA-256 识别，包尾 Git 哈希只标识构建时的 HEAD。
 
 ## 版本
 
